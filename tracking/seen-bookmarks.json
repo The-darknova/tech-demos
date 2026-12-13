@@ -1,5 +1,6 @@
 {
-  "proposed": [
+  "proposed": [],
+  "approved": [
     {
       "id": "2131689517774197199",
       "title": "barecn",
@@ -7,7 +8,14 @@
       "date": "2026-12-13"
     }
   ],
-  "approved": [],
   "skipped": [],
-  "built": []
+  "built": [
+    {
+      "id": "2131689517774197199",
+      "title": "barecn",
+      "url": "https://x.com/thekitze/status/2131689517774197199",
+      "date": "2026-12-13",
+      "pr": "https://github.com/The-darknova/tech-demos/pull/1"
+    }
+  ]
 }
