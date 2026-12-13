@@ -1,0 +1,182 @@
+@import "./barecn/barecn.css";
+@source "../index.html";
+@source "./**/*.ts";
+
+/* ============================================================================
+   barecn Component Lab — Warm Editorial Paper & Obsidian Palette
+   ============================================================================ */
+:root {
+  --background: hsl(48 25% 97%);
+  --foreground: hsl(150 10% 12%);
+  --card: hsl(48 28% 99.5%);
+  --card-foreground: hsl(150 10% 12%);
+  --popover: hsl(48 28% 99.5%);
+  --popover-foreground: hsl(150 10% 12%);
+  --primary: hsl(150 10% 12%);
+  --primary-foreground: hsl(48 25% 97%);
+  --secondary: hsl(48 14% 92%);
+  --secondary-foreground: hsl(150 10% 14%);
+  --muted: hsl(48 15% 93%);
+  --muted-foreground: hsl(140 4% 42%);
+  --accent: hsl(48 14% 90%);
+  --accent-foreground: hsl(150 10% 12%);
+  --border: hsl(48 10% 85%);
+  --input: hsl(48 10% 82%);
+  --ring: hsl(82 65% 42%);
+  --lab-lime: #bef264;
+  --lab-lime-hover: #a3e635;
+  --lab-lime-ink: #18181b;
+  --lab-chip-bg: #e2eccd;
+  --lab-chip-fg: #304017;
+}
+
+.dark {
+  --background: hsl(150 7% 9%);
+  --foreground: hsl(48 10% 93%);
+  --card: hsl(150 6% 11.5%);
+  --card-foreground: hsl(48 10% 93%);
+  --popover: hsl(150 6% 12.5%);
+  --popover-foreground: hsl(48 10% 93%);
+  --primary: hsl(48 10% 93%);
+  --primary-foreground: hsl(150 7% 9%);
+  --secondary: hsl(150 5% 17%);
+  --secondary-foreground: hsl(48 10% 93%);
+  --muted: hsl(150 5% 16%);
+  --muted-foreground: hsl(140 4% 62%);
+  --accent: hsl(150 5% 19%);
+  --accent-foreground: hsl(48 10% 93%);
+  --border: hsl(150 5% 21%);
+  --input: hsl(150 5% 24%);
+  --ring: hsl(82 70% 62%);
+  --lab-chip-bg: #2d3821;
+  --lab-chip-fg: #d3edaf;
+}
+
+/* Sticky top bar with barecn scrolling-header state */
+.lab-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.lab-header[data-scrolled="true"] {
+  box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.28);
+}
+
+.lab-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 0.55rem;
+  background: var(--lab-lime);
+  color: var(--lab-lime-ink);
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(-6deg);
+  flex-shrink: 0;
+  border: 1px solid color-mix(in oklab, var(--lab-lime) 68%, #000 32%);
+}
+
+/* Mobile sheet mode toggle pill */
+.lab-mobile-pill[data-active="true"] {
+  background: var(--lab-lime);
+  color: var(--lab-lime-ink);
+  border-color: color-mix(in oklab, var(--lab-lime) 70%, #000 30%);
+}
+
+.lab-mobile-pill[data-active="true"]:hover {
+  background: var(--lab-lime-hover);
+  color: var(--lab-lime-ink);
+}
+
+/* Note Card */
+.note-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+}
+
+.note-card::before {
+  content: "";
+  display: block;
+  height: 3px;
+  width: 100%;
+  background: var(--note-accent, #2563eb);
+  opacity: 0.88;
+}
+
+.note-card:hover {
+  border-color: color-mix(in oklab, var(--note-accent, var(--ring)) 42%, var(--border));
+  box-shadow: 0 12px 28px -18px rgb(0 0 0 / 0.24);
+  transform: translateY(-1px);
+}
+
+.note-card[data-done="true"] {
+  opacity: 0.78;
+}
+
+.note-card[data-done="true"] .note-title {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+}
+
+.note-emoji-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.65rem;
+  font-size: 1.15rem;
+  line-height: 1;
+  background: color-mix(in oklab, var(--note-accent, #2563eb) 14%, var(--muted));
+  border: 1px solid color-mix(in oklab, var(--note-accent, #2563eb) 28%, var(--border));
+}
+
+.note-body-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Lab status strip */
+.lab-strip {
+  background: color-mix(in oklab, var(--muted) 42%, var(--card));
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 11%, transparent) 0.75px,
+    transparent 0.75px
+  );
+  background-size: 16px 16px;
+}
+
+.lab-mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--lab-chip-bg);
+  color: var(--lab-chip-fg);
+}
+
+/* Ensure picker trigger fills column neatly inside editor dialog */
+#note-emoji-picker-host [data-picker-trigger] {
+  width: 100%;
+  justify-content: space-between;
+}

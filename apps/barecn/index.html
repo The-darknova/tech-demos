@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>barecn Component Lab — Zero-React Notes & Tasks Board</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("barecn-theme");
+          var dark = saved
+            ? saved === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased min-h-screen flex flex-col">
+    <div id="app" class="flex-1 flex flex-col"></div>
+
+    <!-- Responsive Add / Edit Note Dialog (Desktop modal -> <768px swipe-up bottom sheet) -->
+    <dialog
+      id="note-editor-dialog"
+      data-bare-responsive-drawer
+      data-size="md"
+      aria-labelledby="note-dialog-title"
+    >
+      <div class="bare-drawer-panel">
+        <div class="bare-drawer-handle-bar">
+          <div class="bare-drawer-handle"></div>
+        </div>
+        <header class="bare-drawer-header">
+          <div>
+            <h2 id="note-dialog-title" class="bare-drawer-title">New Note</h2>
+            <p id="note-dialog-desc" class="bare-drawer-desc">
+              Centered modal on desktop, 1:1 swipe-to-dismiss sheet below 768px.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="bare-drawer-close"
+            data-bare-close
+            aria-label="Close dialog"
+          >
+            ✕
+          </button>
+        </header>
+
+        <form id="note-editor-form" class="contents">
+          <div class="bare-drawer-body space-y-4">
+            <!-- Live Note Identity Preview -->
+            <div
+              id="note-live-preview"
+              class="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3.5 py-2.5"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span
+                  id="preview-emoji-chip"
+                  class="note-emoji-chip shrink-0"
+                  style="--note-accent: #2563eb"
+                >
+                  📝
+                </span>
+                <div class="min-w-0">
+                  <div
+                    id="preview-title-text"
+                    class="text-sm font-semibold truncate text-foreground"
+                  >
+                    Untitled note
+                  </div>
+                  <div class="text-xs text-muted-foreground">Live preview</div>
+                </div>
+              </div>
+              <span
+                id="preview-category-badge"
+                class="bare-badge shrink-0"
+                data-color="blue"
+                data-size="sm"
+              >
+                Product
+              </span>
+            </div>
+
+            <!-- Title -->
+            <div class="space-y-1.5">
+              <label class="label" for="note-title-input">Title</label>
+              <input
+                id="note-title-input"
+                name="title"
+                class="input w-full"
+                type="text"
+                placeholder="e.g. Ship zero-React swipe drawer"
+                maxlength="120"
+                required
+              />
+            </div>
+
+            <!-- Details -->
+            <div class="space-y-1.5">
+              <label class="label" for="note-body-input">Notes &amp; Details</label>
+              <textarea
+                id="note-body-input"
+                name="body"
+                class="textarea w-full min-h-24"
+                rows="3"
+                placeholder="Capture context, acceptance criteria, or quick thoughts..."
+              ></textarea>
+            </div>
+
+            <!-- Emoji Picker & Label Color Picker -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <span class="label block">Note Icon (Emoji Picker)</span>
+                <div id="note-emoji-picker-host"></div>
+              </div>
+
+              <div class="space-y-1.5">
+                <span class="label block">Label Color (Color Picker)</span>
+                <div
+                  id="note-color-popover"
+                  data-bare-popover
+                  data-responsive="true"
+                  data-title="Choose Label Color"
+                  data-align="start"
+                >
+                  <button
+                    id="note-color-trigger"
+                    type="button"
+                    class="btn w-full justify-between"
+                    data-variant="outline"
+                    data-popover-trigger
+                    aria-expanded="false"
+                  >
+                    <span class="flex items-center gap-2">
+                      <span
+                        id="note-color-dot"
+                        class="inline-block size-3.5 rounded-full border border-black/15"
+                        style="background: #2563eb"
+                      ></span>
+                      <span id="note-color-name">Blue</span>
+                    </span>
+                    <span class="text-xs text-muted-foreground">▾</span>
+                  </button>
+                  <div popover="auto" class="w-64 p-3.5 space-y-2.5">
+                    <div class="text-xs font-medium text-muted-foreground">
+                      Select label accent
+                    </div>
+                    <div id="note-color-swatches" class="bare-swatch-row"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category -->
+            <div class="space-y-1.5">
+              <span class="label block">Category</span>
+              <div id="note-category-select-host"></div>
+            </div>
+
+            <!-- Toggles -->
+            <div
+              class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 border-t border-border/70"
+            >
+              <label class="bare-labeled-control">
+                <input
+                  id="note-pinned-switch"
+                  type="checkbox"
+                  class="input"
+                  role="switch"
+                />
+                <span>Pin to top</span>
+              </label>
+              <label class="bare-labeled-control">
+                <input
+                  id="note-done-switch"
+                  type="checkbox"
+                  class="input"
+                  role="switch"
+                />
+                <span>Mark as done</span>
+              </label>
+            </div>
+          </div>
+
+          <footer class="bare-drawer-footer">
+            <button type="button" class="btn" data-variant="outline" data-bare-close>
+              Cancel
+            </button>
+            <button id="note-submit-btn" type="submit" class="btn">
+              Create Note
+            </button>
+          </footer>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Cmd+K / Ctrl+K Spotlight Command Palette -->
+    <dialog
+      id="command-palette"
+      data-bare-command
+      data-shortcut
+      aria-label="Command palette"
+    >
+      <div class="bare-command-box">
+        <div class="bare-command-input-wrap">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="text-muted-foreground shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            class="bare-command-input"
+            type="search"
+            placeholder="Search notes, filters, or commands..."
+            autocomplete="off"
+          />
+          <kbd class="kbd">ESC</kbd>
+        </div>
+
+        <div class="bare-command-list">
+          <div class="bare-command-group">
+            <div class="bare-command-group-label">Quick Actions</div>
+            <button
+              type="button"
+              class="bare-command-item"
+              data-cmd-action="new-note"
+              data-keywords="add create task compose dialog modal sheet"
+            >
+              <span class="flex items-center gap-2">
+                <span>＋</span>
+                <span>Create New Note</span>
+              </span>
+              <kbd class="kbd">N</kbd>
+            </button>
+            <button
+              type="button"
+              class="bare-command-item"
+              data-cmd-action="toggle-theme"
+              data-keywords="dark light mode switch appearance theme"
+            >
+              <span class="flex items-center gap-2">
+                <span>◐</span>
+                <span>Toggle Light / Dark Theme</span>
+              </span>
+              <kbd class="kbd">T</kbd>
+            </button>
+            <button
+              type="button"
+              class="bare-command-item"
+              data-cmd-action="toggle-mobile"
+              data-keywords="mobile sheet drawer responsive 768px preview viewport"
+            >
+              <span class="flex items-center gap-2">
+                <span>📱</span>
+                <span>Toggle Mobile Sheet Preview</span>
+              </span>
+              <kbd class="kbd">M</kbd>
+            </button>
+            <button
+              type="button"
+              class="bare-command-item"
+              data-cmd-action="demo-toasts"
+              data-keywords="toast stack notification alert feedback"
+            >
+              <span class="flex items-center gap-2">
+                <span>🔔</span>
+                <span>Trigger Stacked Toast Demo</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              class="bare-command-item"
+              data-cmd-action="reset-notes"
+              data-keywords="reset restore seed defaults starter"
+            >
+              <span class="flex items-center gap-2">
+                <span>↺</span>
+                <span>Reset Starter Notes</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="bare-command-group">
+            <div class="bare-command-group-label">Filter Board</div>
+            <button
+              type="button"
+              class="bare-command-item"
+              data-cmd-filter="all"
+              data-keywords="filter show all notes tasks"
+            >
+              <span>Filter: All Notes</span>
+              <kbd class="kbd">1</kbd>
+            </button>
+            <button
+              type="button"
+              class="bare-command-item"
+              data-cmd-filter="active"
+              data-keywords="filter show active open todo pending"
+            >
+              <span>Filter: Active Tasks</span>
+              <kbd class="kbd">2</kbd>
+            </button>
+            <button
+              type="button"
+              class="bare-command-item"
+              data-cmd-filter="done"
+              data-keywords="filter show done completed finished"
+            >
+              <span>Filter: Completed</span>
+              <kbd class="kbd">3</kbd>
+            </button>
+          </div>
+
+          <div id="command-notes-group" class="bare-command-group">
+            <div class="bare-command-group-label">Notes</div>
+            <div id="command-notes-list"></div>
+          </div>
+
+          <div
+            data-command-empty
+            hidden
+            class="p-6 text-center text-sm text-muted-foreground"
+          >
+            No matching notes or commands.
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
