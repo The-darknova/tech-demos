@@ -1,0 +1,20 @@
+[install]
+minimumReleaseAge = 259200
+# @null3d/* 0.3.5 was published 2026-12-22, under the 72h age gate.
+minimumReleaseAgeExcludes = [
+  "@null3d/engine",
+  "@null3d/cli",
+  "@null3d/vite-plugin",
+  "@null3d/terrain",
+  "@null3d/water",
+  "@null3d/grass",
+  "@null3d/wind",
+  "@null3d/controls",
+  "@null3d/baked-light",
+  "@null3d/impostors",
+  "@null3d/particles",
+  "@null3d/geometry",
+  "@null3d/sound",
+  "@null3d/splats",
+  "@null3d/three-compat",
+]

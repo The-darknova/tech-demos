@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>null3D Island Sandbox</title>
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<style>
+			html,
+			body,
+			#view {
+				margin: 0;
+				height: 100%;
+				background: #071018;
+			}
+			#view {
+				position: relative;
+				overflow: hidden;
+			}
+			canvas {
+				display: block;
+				width: 100%;
+				height: 100%;
+			}
+			#hud {
+				position: absolute;
+				inset: 0;
+				pointer-events: none;
+			}
+			#loading {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				color: #dbeafe;
+				font: 14px/1.4 system-ui, sans-serif;
+				background: #071018;
+			}
+			.failure {
+				margin: 0;
+				padding: 24px;
+				font: 18px/1.5 system-ui, sans-serif;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="view">
+			<canvas></canvas>
+			<div id="hud"></div>
+			<div id="loading">Starting the island…</div>
+		</div>
+		<script type="module" src="/src/page.ts"></script>
+	</body>
+</html>
